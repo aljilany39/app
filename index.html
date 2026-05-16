@@ -1,36 +1,472 @@
-أنشئ لي صفحة HTML كاملة لموقع يعرض المنتجات الأعلى مبيعًا يوميًا.
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المنتجات الأعلى مبيعًا يوميًا</title>
 
-المطلوب:
+  <style>
+    /* =========================
+       إعدادات عامة
+    ========================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Cairo", sans-serif;
+    }
 
-* استخدام HTML + CSS + JavaScript فقط.
-* تصميم حديث ومتجاوب.
-* عرض المنتجات داخل Cards.
-* كل منتج يحتوي:
+    body {
+      background: #0f172a;
+      color: #fff;
+      min-height: 100vh;
+    }
 
-  * صورة
-  * اسم المنتج
-  * السعر
-  * عدد المبيعات
-  * زر شراء
-  * اسم المنصة
+    a {
+      text-decoration: none;
+    }
 
-المنصات التي يتم أخذ البيانات منها:
+    /* =========================
+       الهيدر
+    ========================== */
+    .header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      padding: 30px 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
 
-* Amazon
-* AliExpress
-* Temu
-* eBay
-* Shopify
-* TikTok Shop
+    .header h1 {
+      font-size: 2rem;
+      margin-bottom: 15px;
+      color: #38bdf8;
+    }
 
-المميزات:
+    /* =========================
+       أدوات البحث والفلاتر
+    ========================== */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 15px;
+    }
 
-* شريط بحث.
-* فلتر حسب السعر.
-* فلتر حسب المنصة.
-* بيانات تجريبية داخل JavaScript.
-* تحديث المنتجات تلقائيًا عند تحميل الصفحة.
-* حفظ البيانات باستخدام LocalStorage.
-* الكود يكون مرتب مع تعليقات واضحة.
-* إنشاء المشروع داخل ملف HTML واحد فقط.
-* استخدام ألوان عصرية وواجهة احترافية.
+    .controls input,
+    .controls select {
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      background: #1e293b;
+      color: white;
+      min-width: 220px;
+      transition: 0.3s;
+    }
+
+    .controls input:focus,
+    .controls select:focus {
+      box-shadow: 0 0 0 3px rgba(56,189,248,0.3);
+    }
+
+    /* =========================
+       شبكة المنتجات
+    ========================== */
+    .products-container {
+      width: 95%;
+      max-width: 1400px;
+      margin: 40px auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+    }
+
+    /* =========================
+       كارت المنتج
+    ========================== */
+    .card {
+      background: #1e293b;
+      border-radius: 18px;
+      overflow: hidden;
+      transition: 0.3s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 35px rgba(0,0,0,0.35);
+    }
+
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 18px;
+    }
+
+    .product-name {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      color: #f8fafc;
+    }
+
+    .price {
+      color: #22c55e;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .sales {
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .platform {
+      display: inline-block;
+      background: rgba(56,189,248,0.15);
+      color: #38bdf8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .buy-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: white;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .buy-btn:hover {
+      opacity: 0.9;
+      transform: scale(1.02);
+    }
+
+    /* =========================
+       رسالة عدم وجود منتجات
+    ========================== */
+    .no-products {
+      text-align: center;
+      margin-top: 40px;
+      color: #cbd5e1;
+      font-size: 1.2rem;
+    }
+
+    /* =========================
+       Responsive
+    ========================== */
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .controls {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .controls input,
+      .controls select {
+        width: 100%;
+        max-width: 400px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =========================
+       الهيدر
+  ========================== -->
+  <header class="header">
+    <h1>🔥 المنتجات الأعلى مبيعًا يوميًا</h1>
+
+    <div class="controls">
+
+      <!-- شريط البحث -->
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="ابحث عن منتج..."
+      />
+
+      <!-- فلتر السعر -->
+      <select id="priceFilter">
+        <option value="all">كل الأسعار</option>
+        <option value="0-50">أقل من 50$</option>
+        <option value="50-100">50$ - 100$</option>
+        <option value="100-500">100$ - 500$</option>
+      </select>
+
+      <!-- فلتر المنصة -->
+      <select id="platformFilter">
+        <option value="all">كل المنصات</option>
+        <option value="Amazon">Amazon</option>
+        <option value="AliExpress">AliExpress</option>
+        <option value="Temu">Temu</option>
+        <option value="eBay">eBay</option>
+        <option value="Shopify">Shopify</option>
+        <option value="TikTok Shop">TikTok Shop</option>
+      </select>
+
+    </div>
+  </header>
+
+  <!-- =========================
+       المنتجات
+  ========================== -->
+  <main>
+    <div class="products-container" id="productsContainer"></div>
+  </main>
+
+  <script>
+    /* ==========================================
+       بيانات تجريبية للمنتجات
+    ========================================== */
+    const sampleProducts = [
+      {
+        id: 1,
+        name: "سماعات لاسلكية احترافية",
+        price: 79,
+        sales: 1250,
+        platform: "Amazon",
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e"
+      },
+      {
+        id: 2,
+        name: "ساعة ذكية رياضية",
+        price: 120,
+        sales: 980,
+        platform: "AliExpress",
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30"
+      },
+      {
+        id: 3,
+        name: "حقيبة لابتوب فاخرة",
+        price: 45,
+        sales: 640,
+        platform: "Temu",
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff"
+      },
+      {
+        id: 4,
+        name: "كاميرا تصوير احترافية",
+        price: 320,
+        sales: 410,
+        platform: "eBay",
+        image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32"
+      },
+      {
+        id: 5,
+        name: "كرسي ألعاب مريح",
+        price: 210,
+        sales: 710,
+        platform: "Shopify",
+        image: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7"
+      },
+      {
+        id: 6,
+        name: "إضاءة RGB للمكتب",
+        price: 35,
+        sales: 1450,
+        platform: "TikTok Shop",
+        image: "https://images.unsplash.com/photo-1498049794561-7780e7231661"
+      },
+      {
+        id: 7,
+        name: "ماوس ألعاب RGB",
+        price: 59,
+        sales: 890,
+        platform: "Amazon",
+        image: "https://images.unsplash.com/photo-1527814050087-3793815479db"
+      },
+      {
+        id: 8,
+        name: "لوحة مفاتيح ميكانيكية",
+        price: 95,
+        sales: 770,
+        platform: "AliExpress",
+        image: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae"
+      }
+    ];
+
+    /* ==========================================
+       عناصر DOM
+    ========================================== */
+    const productsContainer = document.getElementById("productsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const priceFilter = document.getElementById("priceFilter");
+    const platformFilter = document.getElementById("platformFilter");
+
+    let products = [];
+
+    /* ==========================================
+       حفظ البيانات في LocalStorage
+    ========================================== */
+    function saveProducts() {
+      localStorage.setItem("dailyBestProducts", JSON.stringify(products));
+    }
+
+    /* ==========================================
+       تحميل البيانات من LocalStorage
+    ========================================== */
+    function loadProducts() {
+      const storedProducts = localStorage.getItem("dailyBestProducts");
+
+      if (storedProducts) {
+        products = JSON.parse(storedProducts);
+      } else {
+        products = sampleProducts;
+        saveProducts();
+      }
+    }
+
+    /* ==========================================
+       إنشاء كروت المنتجات
+    ========================================== */
+    function renderProducts(productList) {
+
+      productsContainer.innerHTML = "";
+
+      // في حال لا توجد منتجات
+      if (productList.length === 0) {
+        productsContainer.innerHTML = `
+          <div class="no-products">
+            لا توجد منتجات مطابقة 🔍
+          </div>
+        `;
+        return;
+      }
+
+      // إنشاء الكروت
+      productList.forEach(product => {
+
+        const card = document.createElement("div");
+        card.classList.add("card");
+
+        card.innerHTML = `
+          <img src="${product.image}" alt="${product.name}" />
+
+          <div class="card-content">
+
+            <h3 class="product-name">
+              ${product.name}
+            </h3>
+
+            <div class="price">
+              $${product.price}
+            </div>
+
+            <div class="sales">
+              🛒 عدد المبيعات: ${product.sales}
+            </div>
+
+            <div class="platform">
+              ${product.platform}
+            </div>
+
+            <a href="#" class="buy-btn">
+              شراء الآن
+            </a>
+
+          </div>
+        `;
+
+        productsContainer.appendChild(card);
+      });
+    }
+
+    /* ==========================================
+       فلترة المنتجات
+    ========================================== */
+    function filterProducts() {
+
+      const searchValue = searchInput.value.toLowerCase();
+      const selectedPrice = priceFilter.value;
+      const selectedPlatform = platformFilter.value;
+
+      let filtered = [...products];
+
+      // البحث بالاسم
+      filtered = filtered.filter(product =>
+        product.name.toLowerCase().includes(searchValue)
+      );
+
+      // فلترة حسب السعر
+      if (selectedPrice !== "all") {
+
+        const [min, max] = selectedPrice.split("-").map(Number);
+
+        filtered = filtered.filter(product => {
+
+          if (!max) {
+            return product.price >= min;
+          }
+
+          return product.price >= min && product.price <= max;
+        });
+      }
+
+      // فلترة حسب المنصة
+      if (selectedPlatform !== "all") {
+        filtered = filtered.filter(
+          product => product.platform === selectedPlatform
+        );
+      }
+
+      renderProducts(filtered);
+    }
+
+    /* ==========================================
+       تحديث المنتجات تلقائيًا
+    ========================================== */
+    function refreshProducts() {
+
+      // ترتيب المنتجات حسب عدد المبيعات
+      products.sort((a, b) => b.sales - a.sales);
+
+      saveProducts();
+      renderProducts(products);
+    }
+
+    /* ==========================================
+       أحداث الإدخال
+    ========================================== */
+    searchInput.addEventListener("input", filterProducts);
+
+    priceFilter.addEventListener("change", filterProducts);
+
+    platformFilter.addEventListener("change", filterProducts);
+
+    /* ==========================================
+       تشغيل التطبيق عند تحميل الصفحة
+    ========================================== */
+    window.addEventListener("load", () => {
+
+      // تحميل البيانات
+      loadProducts();
+
+      // تحديث المنتجات
+      refreshProducts();
+    });
+  </script>
+
+</body>
+</html>
